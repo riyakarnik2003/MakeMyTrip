@@ -5,7 +5,7 @@ import org.openqa.selenium.By;
 public final class GiftCardsPage {
     private GiftCardsPage(){}
 
-    public static final By MORE_MENU = By.xpath("//li[@class='menu_More moreItem']");
+    public static final By MORE_MENU = By.xpath("//div[@class='chHeaderWrapper stickyHeader']/div/nav/ul/li[11]");
     public static final By GIFTCARDS_LINK = By.xpath("//a[text()='Giftcards']");
     public static final By MINIMIZE = By.xpath("//img[@alt='minimize']");
     public static final By GIFTCARD_BANNER = By.xpath("//img[@data-cy='GiftCardBanner_480']");

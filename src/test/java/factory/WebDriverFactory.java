@@ -3,49 +3,34 @@ package factory;
 import utils.ConfigReader;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
-import org.openqa.selenium.chrome.ChromeOptions;
 import org.openqa.selenium.edge.EdgeDriver;
-import org.openqa.selenium.edge.EdgeOptions;
-
 import java.time.Duration;
 
 public final class WebDriverFactory {
-    private static final ThreadLocal<WebDriver> TL_DRIVER = new ThreadLocal<>();
+    // Simple static variable instead of ThreadLocal
+    private static WebDriver driver;
 
-    private WebDriverFactory(){}
-
-    public static void initDriver() {
-        if (TL_DRIVER.get() != null) return;
-
-        String browser = ConfigReader.get("browser", "chrome");
-        WebDriver driver;
-
-        switch (browser.toLowerCase()) {
-            case "edge":
-                EdgeOptions eOpts = new EdgeOptions();
-                eOpts.addArguments("--start-maximized");
-                driver = new EdgeDriver(eOpts);
-                break;
-            default:
-                ChromeOptions cOpts = new ChromeOptions();
-                cOpts.addArguments("--start-maximized");
-                cOpts.addArguments("--disable-notifications");
-                driver = new ChromeDriver(cOpts);
-        }
-        TL_DRIVER.set(driver);
-        getDriver().manage().timeouts()
-                .implicitlyWait(Duration.ofSeconds(ConfigReader.getLong("implicitWait", 10)));
-    }
+    private WebDriverFactory() {}
 
     public static WebDriver getDriver() {
-        return TL_DRIVER.get();
+        if (driver == null) {
+            String browser = ConfigReader.get("browser", "chrome").toLowerCase();
+            if (browser.equals("edge")) {
+                driver = new EdgeDriver();
+            } else {
+                driver = new ChromeDriver();
+            }
+
+            driver.manage().window().maximize();
+            driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(10));
+        }
+        return driver;
     }
 
     public static void quitDriver() {
-        WebDriver d = TL_DRIVER.get();
-        if (d != null) {
-            d.quit();
-            TL_DRIVER.remove();
+        if (driver != null) {
+            driver.quit();
+            driver = null;
         }
     }
 }
